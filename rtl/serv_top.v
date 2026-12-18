@@ -433,6 +433,7 @@ module serv_top
      #(.RESET_PC (RESET_PC),
        .RESET_STRATEGY (RESET_STRATEGY),
        .WITH_CSR (WITH_CSR),
+       .COMPRESSED (COMPRESSED),
        .W (W))
    ctrl
      (
@@ -450,6 +451,7 @@ module serv_top
       .i_utype    (utype),
       .i_pc_rel   (pc_rel),
       .i_trap     (trap | mret),
+      .i_mret     (mret),
       .i_iscomp    (iscomp),
       //Data
       .i_imm      (imm),
