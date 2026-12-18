@@ -9,6 +9,7 @@ module serv_ctrl
   #(parameter RESET_STRATEGY = "MINI",
     parameter RESET_PC = 32'd0,
     parameter WITH_CSR = 1,
+    parameter COMPRESSED = 0,
     parameter W = 1,
     parameter B = W-1
   )
@@ -27,6 +28,7 @@ module serv_ctrl
    input wire 	     i_utype,
    input wire 	     i_pc_rel,
    input wire 	     i_trap,
+   input wire        i_mret,
    input wire        i_iscomp,
    //Data
    input wire [B:0] i_imm,
@@ -72,9 +74,9 @@ module serv_ctrl
    generate
       if (|WITH_CSR) begin : gen_csr
 	 if (W == 1) begin : gen_new_pc_w_eq_1
-	    assign new_pc = i_trap ? (i_csr_pc & !(i_cnt0 || i_cnt1)) : i_jump ? pc_plus_offset_aligned : pc_plus_4;
+	    assign new_pc = i_trap ? (i_csr_pc & !(i_cnt0 || (i_cnt1 && !(COMPRESSED && i_mret)))) : i_jump ? pc_plus_offset_aligned : pc_plus_4;
          end else if (W == 4) begin : gen_new_pc_w_eq_4
-	    assign new_pc = i_trap ? (i_csr_pc & ((i_cnt0 || i_cnt1) ? 4'b1100 : 4'b1111)) : i_jump ? pc_plus_offset_aligned : pc_plus_4;
+	    assign new_pc = i_trap ? (i_csr_pc & ((i_cnt0 || i_cnt1) ? ((COMPRESSED && i_mret) ? 4'b1110 : 4'b1100) : 4'b1111)) : i_jump ? pc_plus_offset_aligned : pc_plus_4;
 	 end
       end else begin : gen_no_csr
 	 assign new_pc = i_jump ? pc_plus_offset_aligned : pc_plus_4;
