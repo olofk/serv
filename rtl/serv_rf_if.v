@@ -7,11 +7,14 @@
 `default_nettype none
 module serv_rf_if
   #(parameter WITH_CSR = 1,
+    parameter [0:0] COMPRESSED = 0,
     parameter W = 1,
     parameter B = W-1
   )
   (//RF Interface
    input wire 		      i_cnt_en,
+   input wire 		      i_cnt0,
+   input wire 		      i_cnt1,
    output wire [4+WITH_CSR:0] o_wreg0,
    output wire [4+WITH_CSR:0] o_wreg1,
    output wire 		      o_wen0,
@@ -71,8 +74,17 @@ module serv_rf_if
 
    wire [B:0]  mtval = i_mtval_pc ? i_bad_pc : i_bufreg_q;
 
+   wire [B:0] mepc_mask;
+   if (W == 1) begin : gen_mepc_mask_w_eq_1
+      assign mepc_mask = !(i_cnt0 | (!COMPRESSED & i_cnt1));
+   end else if (W == 4) begin : gen_mepc_mask_w_eq_4
+      assign mepc_mask = i_cnt0 ? {2'b11, COMPRESSED, 1'b0} : 4'b1111;
+   end
+
+   wire [B:0] csr_wdata = (i_csr_addr == 2'b10) ? (i_csr & mepc_mask) : i_csr;
+
    assign 	     o_wdata0 = i_trap ? mtval  : rd;
-   assign	     o_wdata1 = i_trap ? i_mepc : i_csr;
+   assign	     o_wdata1 = i_trap ? i_mepc : csr_wdata;
 
    /* Port 0 handles writes to mtval during traps and rd otherwise
     * Port 1 handles writes to mepc during traps and csr accesses otherwise

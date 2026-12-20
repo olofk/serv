@@ -17,3 +17,4 @@ lint_off -rule UNUSED -file "*/serv_bufreg.v" -lines 25-27
 lint_off -rule UNUSED -file "*/serv_immdec.v" -lines 17
 lint_off -rule UNUSED -file "*/serv_bufreg.v" -lines 15
 lint_off -rule UNUSED -file "*/serv_ctrl.v" -lines 23
+lint_off -rule UNUSED -file "*/serv_rf_if.v" -lines 17
