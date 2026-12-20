@@ -480,10 +480,12 @@ module serv_top
       .o_rd       (alu_rd));
 
    serv_rf_if
-     #(.WITH_CSR (WITH_CSR), .W(W))
+     #(.WITH_CSR (WITH_CSR), .COMPRESSED (COMPRESSED), .W(W))
    rf_if
      (//RF interface
       .i_cnt_en    (cnt_en),
+      .i_cnt0      (cnt0),
+      .i_cnt1      (cnt1),
       .o_wreg0     (o_wreg0),
       .o_wreg1     (o_wreg1),
       .o_wen0      (o_wen0),
